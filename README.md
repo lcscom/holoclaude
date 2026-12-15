@@ -21,9 +21,10 @@ Holodeck(VCF 9.1.1, site-a.vcf.lab)의 jumpserver 데스크톱에서 **Claude Co
    - `alb-a.site-a.vcf.lab` 이름 조회, Avi 443, 인터넷을 확인한다.
    - 안 되는 항목이 있으면 고칠 명령을 화면에 보여준다.
    - 자동으로 고치려면 `$env:HOLO_FIX_NET='1'`을 먼저 실행하고 이 스크립트를 실행한다.
-2. **패키지**: Git for Windows(Git Bash), Python 3(+`python3.exe`), Node.js LTS, Google Chrome, uv를 설치한다. winget이 없으면 공식 다운로드로 설치한다.
-3. **Claude Code와 Playwright MCP**: Claude Code가 Chrome을 직접 조작하도록 등록한다.
-4. **마무리**: 저장소를 `%USERPROFILE%\holoclaude`에 받고, 자격증명을 입력받은 뒤, 탐색을 실행하고 실시간 화면을 Chrome으로 연다.
+2. **한글 글꼴(D2Coding)**: 영문 Windows Server는 콘솔에 한글 글꼴이 없어 □로 보인다. D2Coding을 설치하고 새 콘솔과 Git Bash 기본 글꼴로 지정한다(새로 연 창부터 적용). 설치 화면 메시지는 일부러 영어로 출력한다.
+3. **패키지**: Git for Windows(Git Bash), Python 3(+`python3.exe`), Node.js LTS, Google Chrome, uv를 설치한다. winget이 없으면(Windows Server 2019) 공식 다운로드로 설치한다.
+4. **Claude Code와 Playwright MCP**: Claude Code가 Chrome을 직접 조작하도록 등록한다.
+5. **마무리**: 저장소를 `%USERPROFILE%\holoclaude`에 받고, 자격증명을 입력받은 뒤, 탐색을 실행하고 실시간 화면을 Chrome으로 연다.
 
 다시 실행해도 안전하다. 설치 후 **Git Bash**에서:
 
