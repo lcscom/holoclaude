@@ -3,7 +3,7 @@
 Holodeck(VCF 9.1.1, site-a.vcf.lab)의 jumpserver 데스크톱에서 **Claude Code가 랩을 직접 설정**하고,
 바뀐 값을 **데스크톱 실시간 화면**으로 바로 보여주는 작업 폴더. 1차 대상은 Avi Load Balancer(alb-a.site-a.vcf.lab) Day-0.
 
-## 1. 설치 — 빈 Ubuntu 24.04 데스크톱에서 한 줄 (sudo 불필요)
+## 1. 설치 — 빈 Ubuntu 24.04 데스크톱에서 한 줄
 
 터미널을 열고:
 
@@ -11,15 +11,18 @@ Holodeck(VCF 9.1.1, site-a.vcf.lab)의 jumpserver 데스크톱에서 **Claude Co
 wget -qO- https://raw.githubusercontent.com/lcscom/holoclaude/main/install.sh | bash
 ```
 
-`~/holoclaude`에 받아서 다음을 순서대로 한다.
+`~/holoclaude`에 받아서 다음을 순서대로 진행한다.
 
-1. 필수 명령·외부 연결 확인
-2. Claude Code 설치
-3. Holodeck 공통 비밀번호 1회 입력
-4. 207개 호스트 탐색
-5. 실시간 화면(Firefox) 열기
+1. **sudo 확인**: 비밀번호를 한 번 묻는다. 이어서 Claude Code가 이후에도 비밀번호 없이 패키지를 설치하게 할지 묻는다(기본 Y, 랩 전용).
+2. **기본 패키지**: git, curl, jq, python3-venv/pip, dnsutils, Node.js/npm 등
+3. **Claude Code, uv**
+4. **브라우저**: Chrome/Chromium이 없으면 Google Chrome(Chromium 기반)을 설치한다. 그게 안 되면 Playwright Chromium과 필요한 라이브러리를 설치한다.
+5. **Playwright MCP 등록**: Claude Code가 데스크톱 Chrome 창을 직접 클릭하고 입력할 수 있게 한다.
+6. **자격증명**: Holodeck 공통 비밀번호를 한 번 입력한다.
+7. **탐색과 실시간 화면**: 207개 호스트를 탐색하고 실시간 화면을 연다. 설치 결과는 `state/environment.md`에 남는다.
 
-Avi UI까지 브라우저로 직접 조작하려면 `| bash -s -- --desktop`.
+sudo가 안 되는 계정이면 사용자 영역(~/.local)에 설치할 수 있는 것만 설치하고 계속 진행한다.
+Claude Code는 이후 작업에 필요한 도구도 직접 설치한다. apt, uv, npx, venv 설치는 묻지 않고 바로 하도록 허용돼 있다.
 
 ## 2. 시연 — Claude Code가 설정을 바꾸고 화면에 바로 반영
 
@@ -64,9 +67,9 @@ python3 tools/holo.py get nsx-wld01 /policy/api/v1/infra/tier-1s
 | `tools/avi_ops.py` | Avi 변경: `plan`(차이) / `apply`(백업→변경→확인→기록) |
 | `tools/live.py`, `live.sh` | 실시간 화면 (127.0.0.1:8088) |
 | `demo/run.sh`, `demo/scenarios/` | Claude Code 시나리오 실행 |
-| `desktop/` | Playwright 브라우저 자동화 (API로 안 되는 UI 작업) |
+| `desktop/` | Playwright 단계 실행·스크린샷 (Playwright MCP와 함께 UI 작업용) |
 | `tests/mock_avi.py` | 오프라인 시험용 가짜 Avi |
-| `.claude/settings.json` | 조회 명령 자동 허용, sudo·자격증명 읽기 차단 |
+| `.claude/settings.json` | 조회·패키지 설치·브라우저 조회 자동 허용, 자격증명 읽기·삭제·방화벽 변경 차단 |
 
 ## 자격증명
 

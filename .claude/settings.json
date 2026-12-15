@@ -9,6 +9,20 @@
       "Bash(python3 tools/avi_ops.py plan:*)",
       "Bash(./live.sh)",
       "Bash(./desktop/run.sh shot:*)",
+      "Bash(sudo apt-get update:*)",
+      "Bash(sudo apt-get install:*)",
+      "Bash(sudo apt install:*)",
+      "Bash(sudo snap install:*)",
+      "Bash(sudo dpkg -i:*)",
+      "Bash(apt list:*)",
+      "Bash(dpkg -l:*)",
+      "Bash(uv:*)",
+      "Bash(uvx:*)",
+      "Bash(npx:*)",
+      "Bash(npm install:*)",
+      "Bash(python3 -m venv:*)",
+      "Bash(.venv/bin/pip install:*)",
+      "Bash(which:*)",
       "Bash(dig:*)",
       "Bash(nslookup:*)",
       "Bash(getent hosts:*)",
@@ -17,16 +31,25 @@
       "Bash(ip route:*)",
       "Bash(ip -br addr)",
       "Bash(ping -c:*)",
+      "Bash(curl -sk:*)",
+      "mcp__playwright__browser_navigate",
+      "mcp__playwright__browser_snapshot",
+      "mcp__playwright__browser_take_screenshot",
+      "mcp__playwright__browser_wait_for",
+      "mcp__playwright__browser_tabs",
       "Read(state/**)",
       "Read(backup/**)",
       "Edit(state/**)",
       "Write(state/**)"
     ],
     "deny": [
-      "Bash(sudo:*)",
       "Read(~/.config/holoclaude/**)",
       "Bash(cat ~/.config/holoclaude/*)",
-      "Bash(rm -rf:*)"
+      "Bash(sudo rm:*)",
+      "Bash(rm -rf /:*)",
+      "Bash(sudo passwd:*)",
+      "Bash(sudo ufw:*)",
+      "Bash(sudo iptables:*)"
     ]
   }
 }

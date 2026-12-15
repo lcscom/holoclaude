@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# holoclaude 원라인 설치 — 아무것도 없는 Ubuntu 24.04 데스크톱용 (sudo 불필요)
+# holoclaude 원라인 설치 — 아무것도 없는 Ubuntu 24.04 데스크톱용
+# (sudo가 되면 Chrome·Node.js 등 전부 설치, 안 되면 사용자 영역만)
 #   wget -qO- https://raw.githubusercontent.com/lcscom/holoclaude/main/install.sh | bash
 #   wget -qO- https://raw.githubusercontent.com/lcscom/holoclaude/main/install.sh | bash -s -- --desktop
 set -euo pipefail

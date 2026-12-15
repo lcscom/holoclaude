@@ -5,8 +5,14 @@
 현재 1차 목표: **Avi Load Balancer(alb-a.site-a.vcf.lab) Day-0 설정**.
 
 ## 실행 환경
-- jumpserver: Ubuntu 24.04 데스크톱(예: 10.1.10.140), 일반 사용자 계정, **sudo 쓰지 않음** → sudo·apt·시스템 설정 변경 시도 금지.
-- Python은 `python3` 표준 라이브러리만(브라우저 도구만 `uv`로 Playwright 사용). pip 설치 금지.
+- jumpserver: Ubuntu 24.04 데스크톱(예: 10.1.10.140). 설치 결과는 `state/environment.md`(sudo 가능 여부, 브라우저, node/uv/claude 버전)를 먼저 읽고 판단한다.
+- **도구 설치는 자유롭게 한다**(이 jumpserver는 작업용 랩 VM). 필요하면 바로 설치하고 `state/report.md`에 무엇을 왜 설치했는지 한 줄 남긴다.
+  - sudo 가능(NOPASSWD): `sudo apt-get install -y <패키지>`, `.deb` 설치, `snap install`
+  - Python 라이브러리: `uv run --with <패키지> ...` 또는 `python3 -m venv .venv && .venv/bin/pip install ...` (시스템 pip `--break-system-packages` 금지)
+  - Node 도구: `npx -y <패키지>` 또는 `npm install --prefix ~/.local`
+  - sudo 불가면 사용자 영역(~/.local, uv, npx)으로 설치하고, 꼭 필요한 시스템 패키지는 사용자에게 요청한다.
+- jumpserver 자체의 네트워크·방화벽·사용자 계정·SSH 설정 변경은 패키지 설치와 달리 **승인 후**에만 한다.
+- `tools/` 의 기존 도구는 표준 라이브러리만 쓰도록 유지한다(어디서나 실행되게). 새 도구는 의존성을 써도 된다.
 - 자격증명: `~/.config/holoclaude/creds.env` (`HOLO_PASS` 공통, `<ENDPOINT>_PASS`/`_USER` 개별).
   **이 파일을 읽거나 출력하지 않는다.** 도구가 내부적으로만 읽는다. 비밀번호를 명령줄·로그·보고서에 쓰지 않는다.
   로그인 실패 시 어떤 endpoint인지만 알리고, 사용자에게 creds.env에 개별 값을 추가하라고 안내한다.
@@ -68,7 +74,10 @@ avi.backup("/api/systemconfiguration")                  # 변경 전 반드시 �
 avi.patch_replace("/api/systemconfiguration", {...})
 nsx = client("nsx-wld01"); vc = client("vc-wld01"); sddc = client("sddcmanager")
 ```
-데스크톱 브라우저(필요할 때만):
+데스크톱 브라우저(필요할 때만) — 두 가지 방법:
+1. **Playwright MCP (`mcp__playwright__*` 도구)**: Claude Code가 데스크톱 Chrome 창을 직접 열고 클릭·입력·스냅샷한다. 대화형 UI 작업에 우선 사용.
+   로그인 화면이 나오면 비밀번호를 추측·입력하지 말고 "Chrome 창에서 한 번 로그인해 달라"고 사용자에게 부탁한다(프로필이 유지돼 다음부터는 로그인 상태).
+2. **`desktop/run.sh`**: 단계 JSON으로 반복 가능한 UI 작업 실행·스크린샷. 로그인처럼 비밀번호가 필요한 단계에 사용.
 ```bash
 ./desktop/run.sh shot https://alb-a.site-a.vcf.lab alb  # 화면 캡처 → state/shots/*.png (Read로 확인)
 ./desktop/run.sh steps desktop/steps/<작업>.json         # goto/fill/secret/click/wait/shot/text 단계 실행

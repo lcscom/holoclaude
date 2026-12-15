@@ -21,6 +21,7 @@ steps.json 형식 (배열, 순서대로 실행):
 """
 import json
 import os
+import shutil
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -38,8 +39,10 @@ SHOTS = ROOT / "state" / "shots"
 def _launch(p):
     PROFILE.mkdir(parents=True, exist_ok=True)
     headless = os.environ.get("HOLO_HEADLESS") == "1" or not os.environ.get("DISPLAY")
+    # 설치된 Google Chrome이 있으면 그대로 사용(브라우저 다운로드 불필요), 없으면 Playwright Chromium
+    channel = "chrome" if shutil.which("google-chrome") else None
     return p.chromium.launch_persistent_context(
-        str(PROFILE), headless=headless, ignore_https_errors=True,
+        str(PROFILE), channel=channel, headless=headless, ignore_https_errors=True,
         viewport={"width": 1600, "height": 1000}, locale="ko-KR",
     )
 
