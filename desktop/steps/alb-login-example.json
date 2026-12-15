@@ -1,0 +1,10 @@
+[
+  {"goto": "https://alb-a.site-a.vcf.lab"},
+  {"wait": 3000},
+  {"shot": "alb-login-page"},
+  {"fill": "input[name=username]", "value": "admin"},
+  {"fill": "input[type=password]", "secret": "alb"},
+  {"press": "Enter"},
+  {"wait": 5000},
+  {"shot": "alb-after-login"}
+]

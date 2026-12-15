@@ -1,0 +1,1185 @@
+{
+  "site": "site-a",
+  "domain": "site-a.vcf.lab",
+  "vcf_version": "9.1.1",
+  "network": {
+    "dns_servers": [
+      "10.1.10.129"
+    ],
+    "ntp_servers": [
+      "10.1.1.1"
+    ],
+    "ntp_fqdn": "ntp.site-a.vcf.lab",
+    "gateway": "10.1.1.1",
+    "mgmt_cidr": "10.1.1.0/24",
+    "holorouter": "10.1.10.129"
+  },
+  "credentials_note": "비밀번호는 저장소에 없음. ~/.config/holoclaude/creds.env 의 HOLO_PASS(공통) 또는 <KEY>_PASS(개별) 사용",
+  "endpoints": {
+    "vcf-installer": {
+      "fqdn": "vcfinstaller-a.site-a.vcf.lab",
+      "ip": "10.1.10.250",
+      "user": "admin@local",
+      "api": "installer"
+    },
+    "ops": {
+      "fqdn": "ops-a.site-a.vcf.lab",
+      "ip": "10.1.1.30",
+      "user": "admin",
+      "api": "ops"
+    },
+    "auto": {
+      "fqdn": "auto-a.site-a.vcf.lab",
+      "ip": "10.1.1.70",
+      "user": "admin",
+      "api": "auto",
+      "note": "Organization: system"
+    },
+    "vc-mgmt": {
+      "fqdn": "vc-mgmt-a.site-a.vcf.lab",
+      "ip": "10.1.1.10",
+      "user": "administrator@vsphere.local",
+      "api": "vcenter"
+    },
+    "sddcmanager": {
+      "fqdn": "sddcmanager-a.site-a.vcf.lab",
+      "ip": "10.1.1.5",
+      "user": "administrator@vsphere.local",
+      "api": "sddc"
+    },
+    "nsx-mgmt": {
+      "fqdn": "nsx-mgmt-a.site-a.vcf.lab",
+      "ip": "10.1.1.20",
+      "user": "admin",
+      "api": "nsx"
+    },
+    "vc-wld01": {
+      "fqdn": "vc-wld01-a.site-a.vcf.lab",
+      "ip": "10.1.1.11",
+      "user": "administrator@vsphere.local",
+      "api": "vcenter",
+      "note": "Isolated SSO면 administrator@wld.sso"
+    },
+    "nsx-wld01": {
+      "fqdn": "nsx-wld01-a.site-a.vcf.lab",
+      "ip": "10.1.1.24",
+      "user": "admin",
+      "api": "nsx"
+    },
+    "alb": {
+      "fqdn": "alb-a.site-a.vcf.lab",
+      "ip": "10.1.1.90",
+      "user": "admin",
+      "api": "avi"
+    },
+    "esx-01a": {
+      "fqdn": "esx-01a.site-a.vcf.lab",
+      "ip": "10.1.1.101",
+      "user": "root",
+      "api": "esx",
+      "domain": "management"
+    },
+    "esx-02a": {
+      "fqdn": "esx-02a.site-a.vcf.lab",
+      "ip": "10.1.1.102",
+      "user": "root",
+      "api": "esx",
+      "domain": "management"
+    },
+    "esx-03a": {
+      "fqdn": "esx-03a.site-a.vcf.lab",
+      "ip": "10.1.1.103",
+      "user": "root",
+      "api": "esx",
+      "domain": "management"
+    },
+    "esx-04a": {
+      "fqdn": "esx-04a.site-a.vcf.lab",
+      "ip": "10.1.1.104",
+      "user": "root",
+      "api": "esx",
+      "domain": "management"
+    },
+    "esx-05a": {
+      "fqdn": "esx-05a.site-a.vcf.lab",
+      "ip": "10.1.1.105",
+      "user": "root",
+      "api": "esx",
+      "domain": "workload-wld01"
+    },
+    "esx-06a": {
+      "fqdn": "esx-06a.site-a.vcf.lab",
+      "ip": "10.1.1.106",
+      "user": "root",
+      "api": "esx",
+      "domain": "workload-wld01"
+    },
+    "esx-07a": {
+      "fqdn": "esx-07a.site-a.vcf.lab",
+      "ip": "10.1.1.107",
+      "user": "root",
+      "api": "esx",
+      "domain": "workload-wld01"
+    }
+  },
+  "holorouter_services": {
+    "vault": "https://10.1.10.129:8200",
+    "authentik": "https://10.1.10.129:9443",
+    "technitium_dns": "https://10.1.10.129:5380",
+    "ca": "https://ca.vcf.lab",
+    "gitlab": "https://gitlab.vcf.lab",
+    "webtop": "http://10.1.10.129:30000",
+    "note": "비밀번호는 Holodeck 배포 시 지정값 — 사용자에게 받기 전에는 접근하지 않음"
+  },
+  "avi_plan": {
+    "cluster_vip": "10.1.1.90",
+    "nodes": [
+      "10.1.1.91",
+      "10.1.1.92",
+      "10.1.1.93"
+    ],
+    "se_mgmt_reserved": [
+      "10.1.1.94",
+      "10.1.1.95",
+      "10.1.1.96"
+    ],
+    "note": "albse-01a~03a DNS 레코드가 SE 관리 IP로 예약돼 있음"
+  },
+  "dns_zone": [
+    {
+      "group": "ESX",
+      "fqdn": "esx-01a.site-a.vcf.lab",
+      "ip": "10.1.1.101"
+    },
+    {
+      "group": "ESX",
+      "fqdn": "esx-02a.site-a.vcf.lab",
+      "ip": "10.1.1.102"
+    },
+    {
+      "group": "ESX",
+      "fqdn": "esx-03a.site-a.vcf.lab",
+      "ip": "10.1.1.103"
+    },
+    {
+      "group": "ESX",
+      "fqdn": "esx-04a.site-a.vcf.lab",
+      "ip": "10.1.1.104"
+    },
+    {
+      "group": "ESX",
+      "fqdn": "esx-05a.site-a.vcf.lab",
+      "ip": "10.1.1.105"
+    },
+    {
+      "group": "ESX",
+      "fqdn": "esx-06a.site-a.vcf.lab",
+      "ip": "10.1.1.106"
+    },
+    {
+      "group": "ESX",
+      "fqdn": "esx-07a.site-a.vcf.lab",
+      "ip": "10.1.1.107"
+    },
+    {
+      "group": "ESX",
+      "fqdn": "esx-08a.site-a.vcf.lab",
+      "ip": "10.1.1.108"
+    },
+    {
+      "group": "ESX",
+      "fqdn": "esx-09a.site-a.vcf.lab",
+      "ip": "10.1.1.109"
+    },
+    {
+      "group": "ESX",
+      "fqdn": "esx-10a.site-a.vcf.lab",
+      "ip": "10.1.1.110"
+    },
+    {
+      "group": "ESX",
+      "fqdn": "esx-11a.site-a.vcf.lab",
+      "ip": "10.1.1.111"
+    },
+    {
+      "group": "ESX",
+      "fqdn": "esx-12a.site-a.vcf.lab",
+      "ip": "10.1.1.112"
+    },
+    {
+      "group": "ESX",
+      "fqdn": "esx-13a.site-a.vcf.lab",
+      "ip": "10.1.1.113"
+    },
+    {
+      "group": "ESX",
+      "fqdn": "esx-14a.site-a.vcf.lab",
+      "ip": "10.1.1.114"
+    },
+    {
+      "group": "ESX",
+      "fqdn": "esx-15a.site-a.vcf.lab",
+      "ip": "10.1.1.115"
+    },
+    {
+      "group": "ESX",
+      "fqdn": "esx-16a.site-a.vcf.lab",
+      "ip": "10.1.1.116"
+    },
+    {
+      "group": "ESX",
+      "fqdn": "esx-17a.site-a.vcf.lab",
+      "ip": "10.1.1.117"
+    },
+    {
+      "group": "ESX",
+      "fqdn": "esx-18a.site-a.vcf.lab",
+      "ip": "10.1.1.118"
+    },
+    {
+      "group": "ESX",
+      "fqdn": "esx-19a.site-a.vcf.lab",
+      "ip": "10.1.1.119"
+    },
+    {
+      "group": "ESX",
+      "fqdn": "esx-20a.site-a.vcf.lab",
+      "ip": "10.1.1.120"
+    },
+    {
+      "group": "ESX",
+      "fqdn": "esx-21a.site-a.vcf.lab",
+      "ip": "10.1.1.121"
+    },
+    {
+      "group": "ESX",
+      "fqdn": "esx-22a.site-a.vcf.lab",
+      "ip": "10.1.1.122"
+    },
+    {
+      "group": "ESX",
+      "fqdn": "esx-23a.site-a.vcf.lab",
+      "ip": "10.1.1.123"
+    },
+    {
+      "group": "ESX",
+      "fqdn": "esx-24a.site-a.vcf.lab",
+      "ip": "10.1.1.124"
+    },
+    {
+      "group": "ESX",
+      "fqdn": "esx-25a.site-a.vcf.lab",
+      "ip": "10.1.1.125"
+    },
+    {
+      "group": "ESX",
+      "fqdn": "esx-26a.site-a.vcf.lab",
+      "ip": "10.1.1.126"
+    },
+    {
+      "group": "ESX",
+      "fqdn": "esx-27a.site-a.vcf.lab",
+      "ip": "10.1.1.127"
+    },
+    {
+      "group": "ESX",
+      "fqdn": "esx-28a.site-a.vcf.lab",
+      "ip": "10.1.1.128"
+    },
+    {
+      "group": "ESX",
+      "fqdn": "esx-29a.site-a.vcf.lab",
+      "ip": "10.1.1.129"
+    },
+    {
+      "group": "ESX",
+      "fqdn": "esx-30a.site-a.vcf.lab",
+      "ip": "10.1.1.130"
+    },
+    {
+      "group": "HCX",
+      "fqdn": "hcx-mgmt-01a.site-a.vcf.lab",
+      "ip": "10.1.1.63"
+    },
+    {
+      "group": "HCX",
+      "fqdn": "hcx-ix-01a.site-a.vcf.lab",
+      "ip": "10.1.1.64"
+    },
+    {
+      "group": "HCX",
+      "fqdn": "hcx-ix-02a.site-a.vcf.lab",
+      "ip": "10.1.1.65"
+    },
+    {
+      "group": "HCX",
+      "fqdn": "hcx-ne-01a.site-a.vcf.lab",
+      "ip": "10.1.1.66"
+    },
+    {
+      "group": "HCX",
+      "fqdn": "hcx-ne-02a.site-a.vcf.lab",
+      "ip": "10.1.1.67"
+    },
+    {
+      "group": "HCX",
+      "fqdn": "hcx-wo-01-a.site-a.vcf.lab",
+      "ip": "10.1.1.68"
+    },
+    {
+      "group": "Holorouter / 인프라",
+      "fqdn": "ntp.site-a.vcf.lab",
+      "ip": "10.1.1.1"
+    },
+    {
+      "group": "Holorouter / 인프라",
+      "fqdn": "router-a.site-a.vcf.lab",
+      "ip": "10.1.1.1"
+    },
+    {
+      "group": "Holorouter / 인프라",
+      "fqdn": "basecli-2a.site-a.vcf.lab",
+      "ip": "10.1.1.175"
+    },
+    {
+      "group": "Holorouter / 인프라",
+      "fqdn": "basegui-2a.site-a.vcf.lab",
+      "ip": "10.1.1.176"
+    },
+    {
+      "group": "Holorouter / 인프라",
+      "fqdn": "dns.site-a.vcf.lab",
+      "ip": "10.1.10.1"
+    },
+    {
+      "group": "Holorouter / 인프라",
+      "fqdn": "proxy.site-a.vcf.lab",
+      "ip": "10.1.10.129"
+    },
+    {
+      "group": "Holorouter / 인프라",
+      "fqdn": "router.site-a.vcf.lab",
+      "ip": "10.1.10.129"
+    },
+    {
+      "group": "Holorouter / 인프라",
+      "fqdn": "console.site-a.vcf.lab",
+      "ip": "10.1.10.130"
+    },
+    {
+      "group": "Holorouter / 인프라",
+      "fqdn": "manager.site-a.vcf.lab",
+      "ip": "10.1.10.131"
+    },
+    {
+      "group": "Holorouter / 인프라",
+      "fqdn": "offlinedepot.site-a.vcf.lab",
+      "ip": "10.1.10.150"
+    },
+    {
+      "group": "Holorouter / 인프라",
+      "fqdn": "basecli-1a.site-a.vcf.lab",
+      "ip": "10.1.10.210"
+    },
+    {
+      "group": "Holorouter / 인프라",
+      "fqdn": "basegui-1a.site-a.vcf.lab",
+      "ip": "10.1.10.211"
+    },
+    {
+      "group": "Identity / Licensing / Fleet",
+      "fqdn": "ssp-i.site-a.vcf.lab",
+      "ip": "10.1.0.10"
+    },
+    {
+      "group": "Identity / Licensing / Fleet",
+      "fqdn": "ssp.site-a.vcf.lab",
+      "ip": "10.1.0.11"
+    },
+    {
+      "group": "Identity / Licensing / Fleet",
+      "fqdn": "ssp-m.site-a.vcf.lab",
+      "ip": "10.1.0.12"
+    },
+    {
+      "group": "Identity / Licensing / Fleet",
+      "fqdn": "vmflowgen.site-a.vcf.lab",
+      "ip": "10.1.0.13"
+    },
+    {
+      "group": "Identity / Licensing / Fleet",
+      "fqdn": "stg-infra-01a.site-a.vcf.lab",
+      "ip": "10.1.1.3"
+    },
+    {
+      "group": "Identity / Licensing / Fleet",
+      "fqdn": "fleet-01a.site-a.vcf.lab",
+      "ip": "10.1.1.36"
+    },
+    {
+      "group": "Identity / Licensing / Fleet",
+      "fqdn": "vidm-a.site-a.vcf.lab",
+      "ip": "10.1.1.50"
+    },
+    {
+      "group": "Identity / Licensing / Fleet",
+      "fqdn": "vidm-01a.site-a.vcf.lab",
+      "ip": "10.1.1.51"
+    },
+    {
+      "group": "Identity / Licensing / Fleet",
+      "fqdn": "vidb-a.site-a.vcf.lab",
+      "ip": "10.1.1.53"
+    },
+    {
+      "group": "Identity / Licensing / Fleet",
+      "fqdn": "dsm-01a.site-a.vcf.lab",
+      "ip": "10.1.1.97"
+    },
+    {
+      "group": "Identity / Licensing / Fleet",
+      "fqdn": "dpca-mgmt-a.site-a.vcf.lab",
+      "ip": "10.1.1.98"
+    },
+    {
+      "group": "Identity / Licensing / Fleet",
+      "fqdn": "dpca-wld01-a.site-a.vcf.lab",
+      "ip": "10.1.1.99"
+    },
+    {
+      "group": "Identity / Licensing / Fleet",
+      "fqdn": "dpca-wld02-a.site-a.vcf.lab",
+      "ip": "10.1.1.100"
+    },
+    {
+      "group": "Identity / Licensing / Fleet",
+      "fqdn": "vsp-01a.site-a.vcf.lab",
+      "ip": "10.1.1.131"
+    },
+    {
+      "group": "Identity / Licensing / Fleet",
+      "fqdn": "instance-01a.site-a.vcf.lab",
+      "ip": "10.1.1.132"
+    },
+    {
+      "group": "Identity / Licensing / Fleet",
+      "fqdn": "license-a.site-a.vcf.lab",
+      "ip": "10.1.1.133"
+    },
+    {
+      "group": "Identity / Licensing / Fleet",
+      "fqdn": "salt-a.site-a.vcf.lab",
+      "ip": "10.1.1.193"
+    },
+    {
+      "group": "Identity / Licensing / Fleet",
+      "fqdn": "stg-mgmt-01a.site-a.vcf.lab",
+      "ip": "10.1.2.200"
+    },
+    {
+      "group": "Identity / Licensing / Fleet",
+      "fqdn": "stg-wld-01a.site-a.vcf.lab",
+      "ip": "10.1.4.200"
+    },
+    {
+      "group": "NSX ALB (Avi)",
+      "fqdn": "alb-a.site-a.vcf.lab",
+      "ip": "10.1.1.90"
+    },
+    {
+      "group": "NSX ALB (Avi)",
+      "fqdn": "alb-01a.site-a.vcf.lab",
+      "ip": "10.1.1.91"
+    },
+    {
+      "group": "NSX ALB (Avi)",
+      "fqdn": "alb-02a.site-a.vcf.lab",
+      "ip": "10.1.1.92"
+    },
+    {
+      "group": "NSX ALB (Avi)",
+      "fqdn": "alb-03a.site-a.vcf.lab",
+      "ip": "10.1.1.93"
+    },
+    {
+      "group": "NSX ALB (Avi)",
+      "fqdn": "albse-01a.site-a.vcf.lab",
+      "ip": "10.1.1.94"
+    },
+    {
+      "group": "NSX ALB (Avi)",
+      "fqdn": "albse-02a.site-a.vcf.lab",
+      "ip": "10.1.1.95"
+    },
+    {
+      "group": "NSX ALB (Avi)",
+      "fqdn": "albse-03a.site-a.vcf.lab",
+      "ip": "10.1.1.96"
+    },
+    {
+      "group": "NSX Edge / TEP / Uplink",
+      "fqdn": "edge-mgmt-01a.site-a.vcf.lab",
+      "ip": "10.1.1.180"
+    },
+    {
+      "group": "NSX Edge / TEP / Uplink",
+      "fqdn": "edge-mgmt-02a.site-a.vcf.lab",
+      "ip": "10.1.1.181"
+    },
+    {
+      "group": "NSX Edge / TEP / Uplink",
+      "fqdn": "edge-wld01-01a.site-a.vcf.lab",
+      "ip": "10.1.1.182"
+    },
+    {
+      "group": "NSX Edge / TEP / Uplink",
+      "fqdn": "edge-wld01-02a.site-a.vcf.lab",
+      "ip": "10.1.1.183"
+    },
+    {
+      "group": "NSX Edge / TEP / Uplink",
+      "fqdn": "edge-wld02-01a.site-a.vcf.lab",
+      "ip": "10.1.1.184"
+    },
+    {
+      "group": "NSX Edge / TEP / Uplink",
+      "fqdn": "edge-wld02-02a.site-a.vcf.lab",
+      "ip": "10.1.1.185"
+    },
+    {
+      "group": "NSX Edge / TEP / Uplink",
+      "fqdn": "edge-shared-01a.site-a.vcf.lab",
+      "ip": "10.1.1.186"
+    },
+    {
+      "group": "NSX Edge / TEP / Uplink",
+      "fqdn": "edge-shared-02a.site-a.vcf.lab",
+      "ip": "10.1.1.187"
+    },
+    {
+      "group": "NSX Edge / TEP / Uplink",
+      "fqdn": "edge-tep01-mgmt-01a.site-a.vcf.lab",
+      "ip": "10.1.5.130"
+    },
+    {
+      "group": "NSX Edge / TEP / Uplink",
+      "fqdn": "edge-tep02-mgmt-01a.site-a.vcf.lab",
+      "ip": "10.1.5.131"
+    },
+    {
+      "group": "NSX Edge / TEP / Uplink",
+      "fqdn": "edge-tep01-mgmt-02a.site-a.vcf.lab",
+      "ip": "10.1.5.132"
+    },
+    {
+      "group": "NSX Edge / TEP / Uplink",
+      "fqdn": "edge-tep02-mgmt-02a.site-a.vcf.lab",
+      "ip": "10.1.5.133"
+    },
+    {
+      "group": "NSX Edge / TEP / Uplink",
+      "fqdn": "edge-tep01-wld01-01a.site-a.vcf.lab",
+      "ip": "10.1.5.134"
+    },
+    {
+      "group": "NSX Edge / TEP / Uplink",
+      "fqdn": "edge-tep02-wld01-01a.site-a.vcf.lab",
+      "ip": "10.1.5.135"
+    },
+    {
+      "group": "NSX Edge / TEP / Uplink",
+      "fqdn": "edge-tep01-wld01-02a.site-a.vcf.lab",
+      "ip": "10.1.5.136"
+    },
+    {
+      "group": "NSX Edge / TEP / Uplink",
+      "fqdn": "edge-tep02-wld01-02a.site-a.vcf.lab",
+      "ip": "10.1.5.137"
+    },
+    {
+      "group": "NSX Edge / TEP / Uplink",
+      "fqdn": "edge-tep01-wld02-01a.site-a.vcf.lab",
+      "ip": "10.1.5.138"
+    },
+    {
+      "group": "NSX Edge / TEP / Uplink",
+      "fqdn": "edge-tep02-wld02-01a.site-a.vcf.lab",
+      "ip": "10.1.5.139"
+    },
+    {
+      "group": "NSX Edge / TEP / Uplink",
+      "fqdn": "edge-tep01-wld02-02a.site-a.vcf.lab",
+      "ip": "10.1.5.140"
+    },
+    {
+      "group": "NSX Edge / TEP / Uplink",
+      "fqdn": "edge-tep02-wld02-02a.site-a.vcf.lab",
+      "ip": "10.1.5.141"
+    },
+    {
+      "group": "NSX Edge / TEP / Uplink",
+      "fqdn": "edge-tep01-shared-01a.site-a.vcf.lab",
+      "ip": "10.1.5.142"
+    },
+    {
+      "group": "NSX Edge / TEP / Uplink",
+      "fqdn": "edge-tep02-shared-01a.site-a.vcf.lab",
+      "ip": "10.1.5.143"
+    },
+    {
+      "group": "NSX Edge / TEP / Uplink",
+      "fqdn": "edge-tep01-shared-02a.site-a.vcf.lab",
+      "ip": "10.1.5.144"
+    },
+    {
+      "group": "NSX Edge / TEP / Uplink",
+      "fqdn": "edge-tep02-shared-02a.site-a.vcf.lab",
+      "ip": "10.1.5.145"
+    },
+    {
+      "group": "NSX Edge / TEP / Uplink",
+      "fqdn": "edge-uplink01-mgmt-01a.site-a.vcf.lab",
+      "ip": "10.1.6.2"
+    },
+    {
+      "group": "NSX Edge / TEP / Uplink",
+      "fqdn": "edge-uplink01-mgmt-02a.site-a.vcf.lab",
+      "ip": "10.1.6.3"
+    },
+    {
+      "group": "NSX Edge / TEP / Uplink",
+      "fqdn": "edge-uplink01-wld01-01a.site-a.vcf.lab",
+      "ip": "10.1.6.6"
+    },
+    {
+      "group": "NSX Edge / TEP / Uplink",
+      "fqdn": "edge-uplink01-wld01-02a.site-a.vcf.lab",
+      "ip": "10.1.6.7"
+    },
+    {
+      "group": "NSX Edge / TEP / Uplink",
+      "fqdn": "edge-uplink01-wld02-01a.site-a.vcf.lab",
+      "ip": "10.1.6.10"
+    },
+    {
+      "group": "NSX Edge / TEP / Uplink",
+      "fqdn": "edge-uplink01-wld02-02a.site-a.vcf.lab",
+      "ip": "10.1.6.11"
+    },
+    {
+      "group": "NSX Edge / TEP / Uplink",
+      "fqdn": "edge-uplink01-shared-01a.site-a.vcf.lab",
+      "ip": "10.1.6.14"
+    },
+    {
+      "group": "NSX Edge / TEP / Uplink",
+      "fqdn": "edge-uplink01-shared-02a.site-a.vcf.lab",
+      "ip": "10.1.6.15"
+    },
+    {
+      "group": "NSX Edge / TEP / Uplink",
+      "fqdn": "edge-uplink02-mgmt-01a.site-a.vcf.lab",
+      "ip": "10.1.6.130"
+    },
+    {
+      "group": "NSX Edge / TEP / Uplink",
+      "fqdn": "edge-uplink02-mgmt-02a.site-a.vcf.lab",
+      "ip": "10.1.6.131"
+    },
+    {
+      "group": "NSX Edge / TEP / Uplink",
+      "fqdn": "edge-uplink02-wld01-01a.site-a.vcf.lab",
+      "ip": "10.1.6.134"
+    },
+    {
+      "group": "NSX Edge / TEP / Uplink",
+      "fqdn": "edge-uplink02-wld01-02a.site-a.vcf.lab",
+      "ip": "10.1.6.135"
+    },
+    {
+      "group": "NSX Edge / TEP / Uplink",
+      "fqdn": "edge-uplink02-wld02-01a.site-a.vcf.lab",
+      "ip": "10.1.6.138"
+    },
+    {
+      "group": "NSX Edge / TEP / Uplink",
+      "fqdn": "edge-uplink02-wld02-02a.site-a.vcf.lab",
+      "ip": "10.1.6.139"
+    },
+    {
+      "group": "NSX Edge / TEP / Uplink",
+      "fqdn": "edge-uplink02-shared-01a.site-a.vcf.lab",
+      "ip": "10.1.6.142"
+    },
+    {
+      "group": "NSX Edge / TEP / Uplink",
+      "fqdn": "edge-uplink02-shared-02a.site-a.vcf.lab",
+      "ip": "10.1.6.143"
+    },
+    {
+      "group": "NSX Manager",
+      "fqdn": "nsx-mgmt-a.site-a.vcf.lab",
+      "ip": "10.1.1.20"
+    },
+    {
+      "group": "NSX Manager",
+      "fqdn": "nsx-mgmt-01a.site-a.vcf.lab",
+      "ip": "10.1.1.21"
+    },
+    {
+      "group": "NSX Manager",
+      "fqdn": "nsx-mgmt-02a.site-a.vcf.lab",
+      "ip": "10.1.1.22"
+    },
+    {
+      "group": "NSX Manager",
+      "fqdn": "nsx-mgmt-03a.site-a.vcf.lab",
+      "ip": "10.1.1.23"
+    },
+    {
+      "group": "NSX Manager",
+      "fqdn": "nsx-wld01-a.site-a.vcf.lab",
+      "ip": "10.1.1.24"
+    },
+    {
+      "group": "NSX Manager",
+      "fqdn": "nsx-wld01-01a.site-a.vcf.lab",
+      "ip": "10.1.1.25"
+    },
+    {
+      "group": "NSX Manager",
+      "fqdn": "nsx-wld01-02a.site-a.vcf.lab",
+      "ip": "10.1.1.26"
+    },
+    {
+      "group": "NSX Manager",
+      "fqdn": "nsx-wld01-03a.site-a.vcf.lab",
+      "ip": "10.1.1.27"
+    },
+    {
+      "group": "NSX Manager",
+      "fqdn": "nsx-gm-01a.site-a.vcf.lab",
+      "ip": "10.1.1.37"
+    },
+    {
+      "group": "NSX Manager",
+      "fqdn": "nsx-wld02-a.site-a.vcf.lab",
+      "ip": "10.1.1.76"
+    },
+    {
+      "group": "NSX Manager",
+      "fqdn": "nsx-wld02-01a.site-a.vcf.lab",
+      "ip": "10.1.1.77"
+    },
+    {
+      "group": "NSX Manager",
+      "fqdn": "nsx-wld02-02a.site-a.vcf.lab",
+      "ip": "10.1.1.78"
+    },
+    {
+      "group": "NSX Manager",
+      "fqdn": "nsx-wld02-03a.site-a.vcf.lab",
+      "ip": "10.1.1.79"
+    },
+    {
+      "group": "NSX Manager",
+      "fqdn": "nsx-shared-a.site-a.vcf.lab",
+      "ip": "10.1.1.80"
+    },
+    {
+      "group": "NSX Manager",
+      "fqdn": "nsx-shared-01a.site-a.vcf.lab",
+      "ip": "10.1.1.81"
+    },
+    {
+      "group": "NSX Manager",
+      "fqdn": "nsx-shared-02a.site-a.vcf.lab",
+      "ip": "10.1.1.82"
+    },
+    {
+      "group": "NSX Manager",
+      "fqdn": "nsx-shared-03a.site-a.vcf.lab",
+      "ip": "10.1.1.83"
+    },
+    {
+      "group": "NSX VNA",
+      "fqdn": "vna-mgmt-01a.site-a.vcf.lab",
+      "ip": "10.1.1.178"
+    },
+    {
+      "group": "NSX VNA",
+      "fqdn": "vna-mgmt-02a.site-a.vcf.lab",
+      "ip": "10.1.1.179"
+    },
+    {
+      "group": "NSX VNA",
+      "fqdn": "vna-wld01-01a.site-a.vcf.lab",
+      "ip": "10.1.1.194"
+    },
+    {
+      "group": "NSX VNA",
+      "fqdn": "vna-wld01-02a.site-a.vcf.lab",
+      "ip": "10.1.1.195"
+    },
+    {
+      "group": "NSX VNA",
+      "fqdn": "vna-wld02-01a.site-a.vcf.lab",
+      "ip": "10.1.1.196"
+    },
+    {
+      "group": "NSX VNA",
+      "fqdn": "vna-wld02-02a.site-a.vcf.lab",
+      "ip": "10.1.1.197"
+    },
+    {
+      "group": "NSX VNA",
+      "fqdn": "vna-shared-01a.site-a.vcf.lab",
+      "ip": "10.1.1.198"
+    },
+    {
+      "group": "NSX VNA",
+      "fqdn": "vna-shared-02a.site-a.vcf.lab",
+      "ip": "10.1.1.199"
+    },
+    {
+      "group": "Supervisor / VKS",
+      "fqdn": "supervisor-mgmt-a.site-a.vcf.lab",
+      "ip": "10.1.1.85"
+    },
+    {
+      "group": "Supervisor / VKS",
+      "fqdn": "sup-mgmt-01a.site-a.vcf.lab",
+      "ip": "10.1.1.86"
+    },
+    {
+      "group": "Supervisor / VKS",
+      "fqdn": "sup-mgmt-02a.site-a.vcf.lab",
+      "ip": "10.1.1.87"
+    },
+    {
+      "group": "Supervisor / VKS",
+      "fqdn": "sup-mgmt-03a.site-a.vcf.lab",
+      "ip": "10.1.1.88"
+    },
+    {
+      "group": "Supervisor / VKS",
+      "fqdn": "SUP-upgrade-IP-mgmt-a.site-a.vcf.lab",
+      "ip": "10.1.1.89"
+    },
+    {
+      "group": "Supervisor / VKS",
+      "fqdn": "supervisor-wld01-a.site-a.vcf.lab",
+      "ip": "10.1.1.165"
+    },
+    {
+      "group": "Supervisor / VKS",
+      "fqdn": "sup-wld01-01a.site-a.vcf.lab",
+      "ip": "10.1.1.166"
+    },
+    {
+      "group": "Supervisor / VKS",
+      "fqdn": "sup-wld01-02a.site-a.vcf.lab",
+      "ip": "10.1.1.167"
+    },
+    {
+      "group": "Supervisor / VKS",
+      "fqdn": "sup-wld01-03a.site-a.vcf.lab",
+      "ip": "10.1.1.168"
+    },
+    {
+      "group": "Supervisor / VKS",
+      "fqdn": "SUP-upgrade-IP-wld01-a.site-a.vcf.lab",
+      "ip": "10.1.1.169"
+    },
+    {
+      "group": "Supervisor / VKS",
+      "fqdn": "supervisor-wld02-a.site-a.vcf.lab",
+      "ip": "10.1.1.188"
+    },
+    {
+      "group": "Supervisor / VKS",
+      "fqdn": "sup-wld02-01a.site-a.vcf.lab",
+      "ip": "10.1.1.189"
+    },
+    {
+      "group": "Supervisor / VKS",
+      "fqdn": "sup-wld02-02a.site-a.vcf.lab",
+      "ip": "10.1.1.190"
+    },
+    {
+      "group": "Supervisor / VKS",
+      "fqdn": "sup-wld02-03a.site-a.vcf.lab",
+      "ip": "10.1.1.191"
+    },
+    {
+      "group": "Supervisor / VKS",
+      "fqdn": "SUP-upgrade-IP-wld02-a.site-a.vcf.lab",
+      "ip": "10.1.1.192"
+    },
+    {
+      "group": "VCF Automation / Orchestrator",
+      "fqdn": "o11n-01a.site-a.vcf.lab",
+      "ip": "10.1.1.28"
+    },
+    {
+      "group": "VCF Automation / Orchestrator",
+      "fqdn": "o11n-02a.site-a.vcf.lab",
+      "ip": "10.1.1.29"
+    },
+    {
+      "group": "VCF Automation / Orchestrator",
+      "fqdn": "auto-platform-a.site-a.vcf.lab",
+      "ip": "10.1.1.69"
+    },
+    {
+      "group": "VCF Automation / Orchestrator",
+      "fqdn": "auto-a.site-a.vcf.lab",
+      "ip": "10.1.1.70"
+    },
+    {
+      "group": "VCF Operations",
+      "fqdn": "ops-a.site-a.vcf.lab",
+      "ip": "10.1.1.30"
+    },
+    {
+      "group": "VCF Operations",
+      "fqdn": "ops-01a.site-a.vcf.lab",
+      "ip": "10.1.1.31"
+    },
+    {
+      "group": "VCF Operations",
+      "fqdn": "ops-02a.site-a.vcf.lab",
+      "ip": "10.1.1.32"
+    },
+    {
+      "group": "VCF Operations",
+      "fqdn": "opsdata-01a.site-a.vcf.lab",
+      "ip": "10.1.1.34"
+    },
+    {
+      "group": "VCF Operations",
+      "fqdn": "opsproxy-01a.site-a.vcf.lab",
+      "ip": "10.1.1.35"
+    },
+    {
+      "group": "VCF Operations",
+      "fqdn": "opsmgmt-a.site-a.vcf.lab",
+      "ip": "10.1.1.40"
+    },
+    {
+      "group": "VCF Operations",
+      "fqdn": "opscollector-01a.site-a.vcf.lab",
+      "ip": "10.1.1.41"
+    },
+    {
+      "group": "VCF Operations",
+      "fqdn": "opslogs-a.site-a.vcf.lab",
+      "ip": "10.1.1.45"
+    },
+    {
+      "group": "VCF Operations",
+      "fqdn": "opslogs-01a.site-a.vcf.lab",
+      "ip": "10.1.1.46"
+    },
+    {
+      "group": "VCF Operations",
+      "fqdn": "opslogs-02a.site-a.vcf.lab",
+      "ip": "10.1.1.47"
+    },
+    {
+      "group": "VCF Operations",
+      "fqdn": "opslogs-03a.site-a.vcf.lab",
+      "ip": "10.1.1.48"
+    },
+    {
+      "group": "VCF Operations",
+      "fqdn": "opsnet-a.site-a.vcf.lab",
+      "ip": "10.1.1.60"
+    },
+    {
+      "group": "VCF Operations",
+      "fqdn": "opsnet-01a.site-a.vcf.lab",
+      "ip": "10.1.1.61"
+    },
+    {
+      "group": "VCF Operations",
+      "fqdn": "opsnetcollector-01a.site-a.vcf.lab",
+      "ip": "10.1.1.62"
+    },
+    {
+      "group": "vCenter / SDDC Manager",
+      "fqdn": "sddcmanager-a.site-a.vcf.lab",
+      "ip": "10.1.1.5"
+    },
+    {
+      "group": "vCenter / SDDC Manager",
+      "fqdn": "vc-mgmt-a.site-a.vcf.lab",
+      "ip": "10.1.1.10"
+    },
+    {
+      "group": "vCenter / SDDC Manager",
+      "fqdn": "vc-wld01-a.site-a.vcf.lab",
+      "ip": "10.1.1.11"
+    },
+    {
+      "group": "vCenter / SDDC Manager",
+      "fqdn": "vc-wld02-a.site-a.vcf.lab",
+      "ip": "10.1.1.12"
+    },
+    {
+      "group": "vCenter / SDDC Manager",
+      "fqdn": "vcfinstaller-a.site-a.vcf.lab",
+      "ip": "10.1.10.250"
+    },
+    {
+      "group": "vSAN File Services",
+      "fqdn": "vsan-fs-01a.site-a.vcf.lab",
+      "ip": "10.1.2.131"
+    },
+    {
+      "group": "vSAN File Services",
+      "fqdn": "vsan-fs-02a.site-a.vcf.lab",
+      "ip": "10.1.2.132"
+    },
+    {
+      "group": "vSAN File Services",
+      "fqdn": "vsan-fs-03a.site-a.vcf.lab",
+      "ip": "10.1.2.133"
+    },
+    {
+      "group": "vSAN File Services",
+      "fqdn": "vsan-fs-04a.site-a.vcf.lab",
+      "ip": "10.1.2.134"
+    },
+    {
+      "group": "vSAN File Services",
+      "fqdn": "vsan-fs-05a.site-a.vcf.lab",
+      "ip": "10.1.2.135"
+    },
+    {
+      "group": "vSAN File Services",
+      "fqdn": "vsan-fs-06a.site-a.vcf.lab",
+      "ip": "10.1.2.136"
+    },
+    {
+      "group": "vSAN File Services",
+      "fqdn": "vsan-fs-07a.site-a.vcf.lab",
+      "ip": "10.1.2.137"
+    },
+    {
+      "group": "vSAN File Services",
+      "fqdn": "vsan-fs-08a.site-a.vcf.lab",
+      "ip": "10.1.2.138"
+    },
+    {
+      "group": "vSAN File Services",
+      "fqdn": "vsan-fs-09a.site-a.vcf.lab",
+      "ip": "10.1.2.139"
+    },
+    {
+      "group": "vSAN File Services",
+      "fqdn": "vsan-fs-10a.site-a.vcf.lab",
+      "ip": "10.1.2.140"
+    },
+    {
+      "group": "vSAN File Services",
+      "fqdn": "vsan-fs-11a.site-a.vcf.lab",
+      "ip": "10.1.2.141"
+    },
+    {
+      "group": "vSAN File Services",
+      "fqdn": "vsan-fs-12a.site-a.vcf.lab",
+      "ip": "10.1.2.142"
+    },
+    {
+      "group": "vSAN File Services",
+      "fqdn": "vsan-fs-13a.site-a.vcf.lab",
+      "ip": "10.1.2.143"
+    },
+    {
+      "group": "vSAN File Services",
+      "fqdn": "vsan-fs-14a.site-a.vcf.lab",
+      "ip": "10.1.2.144"
+    },
+    {
+      "group": "vSAN File Services",
+      "fqdn": "vsan-fs-15a.site-a.vcf.lab",
+      "ip": "10.1.2.145"
+    },
+    {
+      "group": "vSAN File Services",
+      "fqdn": "vsan-fs-16a.site-a.vcf.lab",
+      "ip": "10.1.2.146"
+    },
+    {
+      "group": "vSAN File Services",
+      "fqdn": "vsan-fs-17a.site-a.vcf.lab",
+      "ip": "10.1.2.147"
+    },
+    {
+      "group": "vSAN File Services",
+      "fqdn": "vsan-fs-18a.site-a.vcf.lab",
+      "ip": "10.1.2.148"
+    },
+    {
+      "group": "vSAN File Services",
+      "fqdn": "vsan-fs-19a.site-a.vcf.lab",
+      "ip": "10.1.2.149"
+    },
+    {
+      "group": "vSAN File Services",
+      "fqdn": "vsan-fs-20a.site-a.vcf.lab",
+      "ip": "10.1.2.150"
+    },
+    {
+      "group": "vSAN File Services",
+      "fqdn": "vsan-fs-21a.site-a.vcf.lab",
+      "ip": "10.1.2.151"
+    },
+    {
+      "group": "vSAN File Services",
+      "fqdn": "vsan-fs-22a.site-a.vcf.lab",
+      "ip": "10.1.2.152"
+    },
+    {
+      "group": "vSAN File Services",
+      "fqdn": "vsan-fs-23a.site-a.vcf.lab",
+      "ip": "10.1.2.153"
+    },
+    {
+      "group": "vSAN File Services",
+      "fqdn": "vsan-fs-24a.site-a.vcf.lab",
+      "ip": "10.1.2.154"
+    },
+    {
+      "group": "vSAN File Services",
+      "fqdn": "vsan-fs-25a.site-a.vcf.lab",
+      "ip": "10.1.2.155"
+    },
+    {
+      "group": "vSAN File Services",
+      "fqdn": "vsan-fs-26a.site-a.vcf.lab",
+      "ip": "10.1.2.156"
+    },
+    {
+      "group": "vSAN File Services",
+      "fqdn": "vsan-fs-27a.site-a.vcf.lab",
+      "ip": "10.1.2.157"
+    },
+    {
+      "group": "vSAN File Services",
+      "fqdn": "vsan-fs-28a.site-a.vcf.lab",
+      "ip": "10.1.2.158"
+    },
+    {
+      "group": "vSAN File Services",
+      "fqdn": "vsan-fs-29a.site-a.vcf.lab",
+      "ip": "10.1.2.159"
+    },
+    {
+      "group": "vSAN File Services",
+      "fqdn": "vsan-fs-30a.site-a.vcf.lab",
+      "ip": "10.1.2.160"
+    }
+  ]
+}

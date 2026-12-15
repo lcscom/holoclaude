@@ -1,0 +1,32 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3 tools/holo.py endpoints)",
+      "Bash(python3 tools/holo.py find:*)",
+      "Bash(python3 tools/holo.py discover)",
+      "Bash(python3 tools/holo.py get:*)",
+      "Bash(python3 tools/avi_ops.py summary)",
+      "Bash(python3 tools/avi_ops.py plan:*)",
+      "Bash(./live.sh)",
+      "Bash(./desktop/run.sh shot:*)",
+      "Bash(dig:*)",
+      "Bash(nslookup:*)",
+      "Bash(getent hosts:*)",
+      "Bash(resolvectl status)",
+      "Bash(timedatectl show-timesync:*)",
+      "Bash(ip route:*)",
+      "Bash(ip -br addr)",
+      "Bash(ping -c:*)",
+      "Read(state/**)",
+      "Read(backup/**)",
+      "Edit(state/**)",
+      "Write(state/**)"
+    ],
+    "deny": [
+      "Bash(sudo:*)",
+      "Read(~/.config/holoclaude/**)",
+      "Bash(cat ~/.config/holoclaude/*)",
+      "Bash(rm -rf:*)"
+    ]
+  }
+}
