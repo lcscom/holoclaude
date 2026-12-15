@@ -4,7 +4,7 @@
 #   [Net.ServicePointManager]::SecurityProtocol='Tls12'; irm https://raw.githubusercontent.com/lcscom/holoclaude/main/win/setup.ps1 | iex
 #
 # 하는 일
-#   1. 네트워크: Holodeck NIC(10.1.10.x)은 /25 + 10.1.0.0/20 경로만, 인터넷은 관리망 NIC, *.vcf.lab DNS는 10.1.10.129
+#   1. 네트워크 점검만(IP·경로·DNS 변경 없음): 이름 조회·Avi 443·인터넷 확인, 안 되면 고칠 명령 안내
 #   2. 패키지: Git(Git Bash), Python 3, Node.js LTS, Google Chrome, uv  (winget, 없으면 직접 다운로드)
 #   3. Claude Code + Playwright MCP(Claude Code가 Chrome을 직접 조작)
 #   4. 저장소(~\holoclaude), 자격증명, 탐색, 실시간 화면
@@ -18,7 +18,6 @@ $HoloPrefix   = '10.1.10.'        # Holodeck NIC 식별용
 $HoloGw       = '10.1.10.129'     # holorouter
 $HoloDns      = '10.1.10.129'
 $HoloRoutes   = @('10.1.0.0/20')  # Holodeck 대역 (VKS 등 추가 대역이 있으면 여기에)
-$HoloPrefixLen = 25
 $Repo         = 'https://github.com/lcscom/holoclaude.git'
 $Dest         = Join-Path $env:USERPROFILE 'holoclaude'
 
@@ -37,55 +36,56 @@ $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIden
 if (-not $isAdmin) { Write-Host '관리자 PowerShell에서 실행하세요 (시작 → PowerShell 우클릭 → 관리자 권한으로 실행).' -ForegroundColor Red; return }
 Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned -Force -ErrorAction SilentlyContinue
 
-# ------------------------------------------------------------------ 1. 네트워크
-Step '[1/8] 네트워크 (Holodeck NIC / 관리망 NIC)'
+# ------------------------------------------------------------------ 1. 네트워크 (기본: 점검만)
+# IP·경로·DNS는 바꾸지 않는다. 연결이 안 될 때 고칠 명령만 보여준다.
+# 자동으로 고치려면:  $env:HOLO_FIX_NET='1'  을 먼저 실행한 뒤 이 스크립트를 실행
+Step '[1/8] 네트워크 점검 (설정은 변경하지 않음)'
+$FixNet = ($env:HOLO_FIX_NET -eq '1')
 $ips  = Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.IPAddress -notlike '127.*' -and $_.IPAddress -notlike '169.254.*' }
 $holo = $ips | Where-Object { $_.IPAddress -like "$HoloPrefix*" } | Select-Object -First 1
 $defIdx = Get-NetRoute -DestinationPrefix '0.0.0.0/0' -ErrorAction SilentlyContinue | Where-Object { -not $holo -or $_.InterfaceIndex -ne $holo.InterfaceIndex } | Sort-Object RouteMetric | Select-Object -First 1 -ExpandProperty InterfaceIndex
 $mgmt = $ips | Where-Object { $_.InterfaceIndex -eq $defIdx } | Select-Object -First 1
 if (-not $mgmt) { $mgmt = $ips | Where-Object { (-not $holo -or $_.InterfaceIndex -ne $holo.InterfaceIndex) -and $_.IPAddress -like '192.168.*' } | Select-Object -First 1 }
-if (-not $holo) { Warn "Holodeck NIC($HoloPrefix*)를 찾지 못했습니다. 네트워크 단계를 건너뜁니다." }
-else {
-  Write-Host "  Holodeck NIC: $($holo.InterfaceAlias) $($holo.IPAddress)/$($holo.PrefixLength)"
-  if ($mgmt) { Write-Host "  관리망 NIC : $($mgmt.InterfaceAlias) $($mgmt.IPAddress)/$($mgmt.PrefixLength)" }
+if ($holo) { Write-Host "  Holodeck NIC: $($holo.InterfaceAlias) $($holo.IPAddress)/$($holo.PrefixLength)" } else { Warn "Holodeck NIC($HoloPrefix*) 없음" }
+if ($mgmt) { Write-Host "  관리망 NIC : $($mgmt.InterfaceAlias) $($mgmt.IPAddress)/$($mgmt.PrefixLength)" }
+Get-NetRoute -DestinationPrefix '0.0.0.0/0' -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "  기본 경로  : $($_.InterfaceAlias) via $($_.NextHop) (metric $($_.RouteMetric))" }
 
-  if ($holo.PrefixLength -ne $HoloPrefixLen) {
-    try {
-      Set-NetIPAddress -InterfaceIndex $holo.InterfaceIndex -IPAddress $holo.IPAddress -PrefixLength $HoloPrefixLen -ErrorAction Stop
-      Ok "Holodeck NIC 마스크 /$($holo.PrefixLength) → /$HoloPrefixLen"
-    } catch { Warn "마스크 변경 실패($($_.Exception.Message)) — NIC 속성에서 255.255.255.128 로 직접 바꾸세요." }
-  }
-  # Holodeck NIC의 기본 게이트웨이 제거 (인터넷은 관리망으로)
-  if ($mgmt -and (Get-NetRoute -InterfaceIndex $mgmt.InterfaceIndex -DestinationPrefix '0.0.0.0/0' -ErrorAction SilentlyContinue)) {
-    foreach ($store in 'ActiveStore','PersistentStore') {   # 영구 저장소까지 지워야 재부팅 후 다시 생기지 않음
-      Get-NetRoute -InterfaceIndex $holo.InterfaceIndex -DestinationPrefix '0.0.0.0/0' -PolicyStore $store -ErrorAction SilentlyContinue |
-        Remove-NetRoute -Confirm:$false -ErrorAction SilentlyContinue
-    }
-    Ok 'Holodeck NIC 기본 게이트웨이 제거 (기본 경로는 관리망 NIC)'
-  } elseif ($mgmt) { Warn "관리망 NIC($($mgmt.InterfaceAlias))에 기본 게이트웨이가 없습니다. 인터넷이 안 될 수 있습니다." }
-  foreach ($r in $HoloRoutes) {
-    foreach ($store in 'ActiveStore','PersistentStore') {    # 지금 적용 + 재부팅 후에도 유지
-      if (-not (Get-NetRoute -DestinationPrefix $r -InterfaceIndex $holo.InterfaceIndex -PolicyStore $store -ErrorAction SilentlyContinue)) {
-        New-NetRoute -DestinationPrefix $r -InterfaceIndex $holo.InterfaceIndex -NextHop $HoloGw -RouteMetric 10 -PolicyStore $store -ErrorAction SilentlyContinue | Out-Null
-      }
-    }
-    if (-not (Get-NetRoute -DestinationPrefix $r -InterfaceIndex $holo.InterfaceIndex -ErrorAction SilentlyContinue)) { Warn "경로 $r 추가 실패" }
-    Ok "경로 $r → $HoloGw ($($holo.InterfaceAlias), 영구)"
-  }
-  # *.vcf.lab 은 holorouter DNS로, 나머지는 관리망 DNS로
-  if (-not (Get-DnsClientNrptRule | Where-Object { $_.Namespace -contains '.vcf.lab' })) {
-    Add-DnsClientNrptRule -Namespace '.vcf.lab' -NameServers $HoloDns | Out-Null
-  }
-  Ok "DNS: *.vcf.lab → $HoloDns (NRPT)"
-  if ($mgmt) { Set-NetIPInterface -InterfaceIndex $mgmt.InterfaceIndex -InterfaceMetric 10 -ErrorAction SilentlyContinue }
-  Set-NetIPInterface -InterfaceIndex $holo.InterfaceIndex -InterfaceMetric 50 -ErrorAction SilentlyContinue
-  Clear-DnsClientCache
+function Test-Net {
+  $r = [ordered]@{}
+  $r.LabDns = $null; try { $r.LabDns = (Resolve-DnsName alb-a.site-a.vcf.lab -Type A -ErrorAction Stop | Where-Object IPAddress | Select-Object -First 1).IPAddress } catch {}
+  $r.Avi = (Test-NetConnection 10.1.1.90 -Port 443 -WarningAction SilentlyContinue -InformationLevel Quiet)
+  $r.Net = $false
+  try { Invoke-WebRequest https://claude.ai -UseBasicParsing -Method Head -TimeoutSec 10 | Out-Null; $r.Net = $true } catch { if ($_.Exception.Response) { $r.Net = $true } }
+  return $r
 }
-$lab = $null; try { $lab = (Resolve-DnsName alb-a.site-a.vcf.lab -Type A -ErrorAction Stop | Where-Object IPAddress | Select-Object -First 1).IPAddress } catch {}
-if ($lab) { Ok "alb-a.site-a.vcf.lab → $lab" } else { Warn 'alb-a.site-a.vcf.lab 이름 조회 실패' }
-if ((Test-NetConnection 10.1.1.90 -Port 443 -WarningAction SilentlyContinue).TcpTestSucceeded) { Ok 'Avi 10.1.1.90:443 연결' } else { Warn 'Avi 10.1.1.90:443 연결 실패' }
-try { Invoke-WebRequest https://claude.ai -UseBasicParsing -Method Head -TimeoutSec 10 | Out-Null; Ok '인터넷(claude.ai)' }
-catch { if ($_.Exception.Response) { Ok '인터넷(claude.ai)' } else { Warn "인터넷 연결 실패: $($_.Exception.Message)"; Warn '관리망 NIC의 게이트웨이·DNS를 확인한 뒤 다시 실행하세요.'; return } }
+$t = Test-Net
+if ($t.LabDns) { Ok "이름 조회 alb-a.site-a.vcf.lab → $($t.LabDns)" } else { Warn 'alb-a.site-a.vcf.lab 이름 조회 실패' }
+if ($t.Avi)    { Ok 'Avi 10.1.1.90:443 연결' }                  else { Warn 'Avi 10.1.1.90:443 연결 실패' }
+if ($t.Net)    { Ok '인터넷(claude.ai) 연결' }                   else { Warn '인터넷(claude.ai) 연결 실패' }
+
+if ($holo -and -not ($t.LabDns -and $t.Avi -and $t.Net)) {
+  $hi = $holo.InterfaceIndex
+  $fix = @()
+  if (-not $t.LabDns) { $fix += "Add-DnsClientNrptRule -Namespace '.vcf.lab' -NameServers $HoloDns" }
+  if (-not $t.Avi -and -not (Get-NetRoute -DestinationPrefix $HoloRoutes[0] -InterfaceIndex $hi -ErrorAction SilentlyContinue)) {
+    foreach ($r in $HoloRoutes) { $fix += "New-NetRoute -DestinationPrefix $r -InterfaceIndex $hi -NextHop $HoloGw -RouteMetric 10" }
+  }
+  if (-not $t.Net -and $mgmt -and (Get-NetRoute -InterfaceIndex $hi -DestinationPrefix '0.0.0.0/0' -ErrorAction SilentlyContinue)) {
+    $fix += "Remove-NetRoute -InterfaceIndex $hi -DestinationPrefix 0.0.0.0/0 -Confirm:`$false"
+  }
+  if ($fix.Count -gt 0) {
+    if ($FixNet) {
+      foreach ($c in $fix) { Write-Host "  적용: $c"; Invoke-Expression $c | Out-Null }
+      Clear-DnsClientCache; $t = Test-Net
+      Write-Host "  재점검: 이름조회=$([bool]$t.LabDns) Avi=$($t.Avi) 인터넷=$($t.Net)"
+    } else {
+      Warn '아래 명령으로 고칠 수 있습니다(관리자 PowerShell). 자동 적용: $env:HOLO_FIX_NET=''1'' 후 다시 실행'
+      $fix | ForEach-Object { Write-Host "      $_" -ForegroundColor Yellow }
+    }
+  }
+}
+if (-not $t.Net) { Warn '인터넷이 없으면 설치를 진행할 수 없습니다. 연결을 확인한 뒤 다시 실행하세요.'; return }
+if (-not ($t.LabDns -and $t.Avi)) { Warn 'Holodeck 연결이 안 돼도 설치는 계속합니다(나중에 python3 tools/holo.py discover 로 재점검).' }
 
 # ------------------------------------------------------------------ 2. 패키지
 Step '[2/8] 패키지: Git, Python, Node.js, Chrome'
@@ -197,8 +197,8 @@ Step '[7/8] 설치 환경 기록 → state\environment.md'
 $envmd = @(
   "# 설치 환경 ($(Get-Date -Format 'yyyy-MM-dd HH:mm'))",
   "- OS: Windows $([Environment]::OSVersion.Version) / host $env:COMPUTERNAME",
-  "- Holodeck NIC: $($holo.InterfaceAlias) $($holo.IPAddress)/$HoloPrefixLen, 경로 $($HoloRoutes -join ',') via $HoloGw, *.vcf.lab DNS $HoloDns(NRPT)",
-  "- 관리망 NIC: $($mgmt.InterfaceAlias) $($mgmt.IPAddress) (기본 경로·인터넷)",
+  "- Holodeck NIC: $($holo.InterfaceAlias) $($holo.IPAddress)/$($holo.PrefixLength) (setup.ps1은 네트워크 설정을 바꾸지 않음)",
+  "- 관리망 NIC: $($mgmt.InterfaceAlias) $($mgmt.IPAddress)",
   "- admin: 가능 (관리자 PowerShell로 설치). Claude Code 셸은 Git Bash(없으면 PowerShell), python3 → $py3",
   "- browser: $Chrome",
   "- node: $(node -v 2>$null) / uv: $(uv --version 2>$null) / claude: $(claude --version 2>$null)",

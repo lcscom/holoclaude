@@ -7,6 +7,7 @@ Holodeck(VCF 9.1.1, site-a.vcf.lab)의 jumpserver 데스크톱에서 **Claude Co
 
 - Ethernet0: Holodeck 포트그룹, 10.1.10.240
 - Ethernet1: 관리망, 192.168.111.177 (인터넷)
+- 이미 설정된 IP는 그대로 둔다.
 
 **관리자 PowerShell**에서 한 줄:
 
@@ -16,11 +17,10 @@ Holodeck(VCF 9.1.1, site-a.vcf.lab)의 jumpserver 데스크톱에서 **Claude Co
 
 순서대로 다음을 진행한다.
 
-1. **네트워크**
-   - Holodeck NIC를 /25로 맞추고 기본 게이트웨이를 뺀다.
-   - 10.1.0.0/20 → 10.1.10.129 경로를 영구로 추가한다.
-   - `*.vcf.lab` DNS는 10.1.10.129로 보낸다(NRPT).
-   - 인터넷은 관리망 NIC로 나간다.
+1. **네트워크 점검만 한다**(IP·경로·DNS는 바꾸지 않음).
+   - `alb-a.site-a.vcf.lab` 이름 조회, Avi 443, 인터넷을 확인한다.
+   - 안 되는 항목이 있으면 고칠 명령을 화면에 보여준다.
+   - 자동으로 고치려면 `$env:HOLO_FIX_NET='1'`을 먼저 실행하고 이 스크립트를 실행한다.
 2. **패키지**: Git for Windows(Git Bash), Python 3(+`python3.exe`), Node.js LTS, Google Chrome, uv를 설치한다. winget이 없으면 공식 다운로드로 설치한다.
 3. **Claude Code와 Playwright MCP**: Claude Code가 Chrome을 직접 조작하도록 등록한다.
 4. **마무리**: 저장소를 `%USERPROFILE%\holoclaude`에 받고, 자격증명을 입력받은 뒤, 탐색을 실행하고 실시간 화면을 Chrome으로 연다.

@@ -8,7 +8,7 @@
 - jumpserver는 두 가지 중 하나다. 어느 쪽이든 설치 결과는 `state/environment.md`를 먼저 읽고 판단한다.
   - **Windows** (win/setup.ps1로 설치): Holodeck NIC 10.1.10.240/25 + 관리망 NIC 192.168.111.x(인터넷).
     Claude Code 셸은 Git Bash(`python3`, `./live.sh`, `./demo/run.sh` 그대로 사용). 패키지 설치는 관리자 권한이 필요하면 `winget install --id <ID> -e --silent`를 쓰고, 안 되면 사용자에게 관리자 PowerShell 실행을 요청한다.
-    Holodeck 경로(10.1.0.0/20 → 10.1.10.129)와 `*.vcf.lab` DNS(NRPT)는 setup.ps1이 설정한다.
+    setup.ps1은 Windows 네트워크(IP·경로·DNS)를 바꾸지 않고 점검만 한다. Holodeck에 닿지 않으면 사용자에게 알리고, 네트워크 변경은 승인 후에만 한다.
   - **Ubuntu 24.04** (install.sh로 설치): 예 10.1.10.140.
 - Ubuntu jumpserver 설치 결과는 `state/environment.md`(sudo 가능 여부, 브라우저, node/uv/claude 버전)를 먼저 읽고 판단한다.
 - **도구 설치는 자유롭게 한다**(이 jumpserver는 작업용 랩 VM). 필요하면 바로 설치하고 `state/report.md`에 무엇을 왜 설치했는지 한 줄 남긴다.
