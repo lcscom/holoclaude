@@ -68,7 +68,10 @@ if ($holo -and -not ($t.LabDns -and $t.Avi -and $t.Net)) {
   $fix = @()
   if (-not $t.LabDns) { $fix += "Add-DnsClientNrptRule -Namespace '.vcf.lab' -NameServers $HoloDns" }
   if (-not $t.Avi -and -not (Get-NetRoute -DestinationPrefix $HoloRoutes[0] -InterfaceIndex $hi -ErrorAction SilentlyContinue)) {
-    foreach ($r in $HoloRoutes) { $fix += "New-NetRoute -DestinationPrefix $r -InterfaceIndex $hi -NextHop $HoloGw -RouteMetric 10" }
+    foreach ($r in $HoloRoutes) {   # route -p : 지금 적용 + 재부팅 후에도 유지
+      $net, $len = $r.Split('/'); $bits = ('1' * [int]$len).PadRight(32, '0'); $mask = (0..3 | ForEach-Object { [Convert]::ToInt32($bits.Substring($_ * 8, 8), 2) }) -join '.'
+      $fix += "route -p add $net mask $mask $HoloGw if $hi metric 10"
+    }
   }
   if (-not $t.Net -and $mgmt -and (Get-NetRoute -InterfaceIndex $hi -DestinationPrefix '0.0.0.0/0' -ErrorAction SilentlyContinue)) {
     $fix += "Remove-NetRoute -InterfaceIndex $hi -DestinationPrefix 0.0.0.0/0 -Confirm:`$false"
@@ -211,10 +214,10 @@ Ok 'environment.md'
 Step '[8/8] Holodeck 탐색 + 실시간 화면'
 Push-Location $Dest
 if ($PyExe) {
-  & $PyExe tools\holo.py discover
+  & $PyExe tools/holo.py discover
   if (-not (Get-NetTCPConnection -LocalPort 8088 -State Listen -ErrorAction SilentlyContinue)) {
     $pyw = Join-Path (Split-Path $PyExe) 'pythonw.exe'; if (-not (Test-Path $pyw)) { $pyw = $PyExe }
-    Start-Process -FilePath $pyw -ArgumentList 'tools\live.py' -WorkingDirectory $Dest `
+    Start-Process -FilePath $pyw -ArgumentList 'tools/live.py' -WorkingDirectory $Dest `
       -RedirectStandardOutput "$Dest\state\live.log" -RedirectStandardError "$Dest\state\live.err"
     Start-Sleep 2
   }
