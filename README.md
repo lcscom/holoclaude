@@ -3,6 +3,24 @@
 Holodeck(VCF 9.1.1, site-a.vcf.lab)의 jumpserver 데스크톱에서 **Claude Code가 랩을 직접 설정**하고,
 바뀐 값을 **데스크톱 실시간 화면**으로 바로 보여주는 작업 폴더. 1차 대상은 Avi Load Balancer(alb-a.site-a.vcf.lab) Day-0.
 
+## 0. 새 VM 네트워크 (Holodeck 포트그룹에 vNIC 1개)
+
+바깥 vCenter에서 VM의 vNIC를 Holodeck 포트그룹(예: `VDS-ESX10-HoloPG`)에 VLAN 없이 연결한다. 그러면 Holodeck untagged 대역 10.1.10.128/25에 들어간다(게이트웨이·DNS는 holorouter 10.1.10.129).
+아직 인터넷이 안 되므로 VM 콘솔에서 아래 한 줄을 직접 입력한다(NetworkManager 기준).
+
+```bash
+C=$(nmcli -g NAME,TYPE con show | grep ethernet | head -1 | cut -d: -f1); sudo nmcli con mod "$C" ipv4.method manual ipv4.addresses 10.1.10.140/25 ipv4.gateway 10.1.10.129 ipv4.dns 10.1.10.129 ipv4.dns-search site-a.vcf.lab; sudo nmcli con up "$C"
+```
+
+인터넷이 되면 `net/holo-net.sh`로 netplan 고정, 점검(Avi·DNS·인터넷)을 하고, 필요하면 2-NIC 구성으로 바꾼다.
+
+```bash
+wget -qO holo-net.sh https://raw.githubusercontent.com/lcscom/holoclaude/main/net/holo-net.sh && chmod +x holo-net.sh
+./holo-net.sh --dry-run                       # 미리보기
+sudo ./holo-net.sh                            # 1-NIC: 10.1.10.140/25, default → 10.1.10.129
+sudo ./holo-net.sh --mgmt-if ens34 --mgmt-ip <IP/prefix> --mgmt-gw <GW> --mgmt-dns <DNS>   # 2-NIC
+```
+
 ## 1. 설치 — 빈 Ubuntu 24.04 데스크톱에서 한 줄
 
 터미널을 열고:
@@ -60,6 +78,7 @@ python3 tools/holo.py get nsx-wld01 /policy/api/v1/infra/tier-1s
 
 | 경로 | 역할 |
 |---|---|
+| `net/holo-net.sh` | Holodeck 포트그룹 VM의 netplan 설정·점검 (1-NIC/2-NIC) |
 | `install.sh` / `bootstrap.sh` | 원라인 설치 / 설치·자격증명·탐색·실시간 화면 |
 | `CLAUDE.md` | Claude Code 규칙·Holodeck 지식·Avi Day-0 절차 |
 | `holodeck/inventory.json` | 접속 대상 16개 + DNS 존 207개, DNS/NTP, Avi IP 계획 (비밀번호 없음) |
