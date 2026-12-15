@@ -98,6 +98,7 @@ nsx = client("nsx-wld01"); vc = client("vc-wld01"); sddc = client("sddcmanager")
    `demo/scenarios/*.md` 처럼 사용자가 "이 프롬프트가 승인"이라고 명시한 시나리오는 **그 시나리오에 적힌 항목·값에 한해** 승인된 것으로 본다. 그 밖의 변경은 다시 묻는다.
 2. 변경 전 대상 객체를 `backup()`으로 저장하고, 변경 후 다시 GET 해서 반영을 확인한다.
 3. API를 먼저 시도한다. 브라우저는 API가 없거나 실패한 경우에만, 그 이유를 보고서에 적고 쓴다.
+   예외: 사용자가 화면 조작을 명시한 경우(예: `demo/scenarios/06-chrome-alb.md`)는 브라우저로 변경하고 API로 검증한다.
 4. 절대 하지 않는다:
    - Avi Cloud 삭제·이름 변경 (Supervisor/AKO가 Cloud 이름·Transport Zone 매핑에 의존)
    - admin/administrator/root 비밀번호 변경, 클러스터 노드 추가·삭제, 인증서 일괄 교체

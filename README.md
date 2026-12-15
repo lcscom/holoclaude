@@ -85,6 +85,7 @@ cd ~/holoclaude && source ~/.bashrc
 ./demo/run.sh 03-se-group        # SE Group 1 vCPU / 2 GB / max 2
 ./demo/run.sh 04-portal-cert     # 포털 인증서 CN·SAN = alb-a.site-a.vcf.lab
 ./demo/run.sh 05-day0-all        # 전체를 항목별 승인받으며 진행
+./demo/run.sh 06-chrome-alb      # Claude Code가 Chrome으로 Avi UI를 열어 DNS/NTP 설정(클릭마다 승인) → API로 검증
 ```
 
 - 기본: `apply` 직전에 Claude Code가 승인을 묻는다.
