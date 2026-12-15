@@ -15,11 +15,14 @@ if [ "${1:-}" = "stop" ]; then
 fi
 
 if ! { [ -f "$PIDF" ] && kill -0 "$(cat "$PIDF")" 2>/dev/null; }; then
-  nohup python3 tools/live.py > state/live.log 2>&1 &
+  PY=$(command -v python3 || command -v python)
+  nohup "$PY" tools/live.py > state/live.log 2>&1 &
   echo $! > "$PIDF"
   sleep 2
 fi
 echo "live: $URL  (로그 state/live.log)"
-if [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]; then
+if command -v cmd.exe >/dev/null 2>&1; then                     # Windows (Git Bash)
+  cmd.exe //c start "" "$URL" >/dev/null 2>&1 || true
+elif [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]; then              # Linux 데스크톱
   (command -v firefox >/dev/null && firefox --new-window "$URL" >/dev/null 2>&1 &) || xdg-open "$URL" >/dev/null 2>&1 || true
 fi

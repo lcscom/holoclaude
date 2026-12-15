@@ -3,7 +3,37 @@
 Holodeck(VCF 9.1.1, site-a.vcf.lab)의 jumpserver 데스크톱에서 **Claude Code가 랩을 직접 설정**하고,
 바뀐 값을 **데스크톱 실시간 화면**으로 바로 보여주는 작업 폴더. 1차 대상은 Avi Load Balancer(alb-a.site-a.vcf.lab) Day-0.
 
-## 0. 새 VM 네트워크 (Holodeck 포트그룹에 vNIC 1개)
+## Windows jump VM (권장: NIC 2개)
+
+- Ethernet0: Holodeck 포트그룹, 10.1.10.240
+- Ethernet1: 관리망, 192.168.111.177 (인터넷)
+
+**관리자 PowerShell**에서 한 줄:
+
+```powershell
+[Net.ServicePointManager]::SecurityProtocol='Tls12'; irm https://raw.githubusercontent.com/lcscom/holoclaude/main/win/setup.ps1 | iex
+```
+
+순서대로 다음을 진행한다.
+
+1. **네트워크**
+   - Holodeck NIC를 /25로 맞추고 기본 게이트웨이를 뺀다.
+   - 10.1.0.0/20 → 10.1.10.129 경로를 영구로 추가한다.
+   - `*.vcf.lab` DNS는 10.1.10.129로 보낸다(NRPT).
+   - 인터넷은 관리망 NIC로 나간다.
+2. **패키지**: Git for Windows(Git Bash), Python 3(+`python3.exe`), Node.js LTS, Google Chrome, uv를 설치한다. winget이 없으면 공식 다운로드로 설치한다.
+3. **Claude Code와 Playwright MCP**: Claude Code가 Chrome을 직접 조작하도록 등록한다.
+4. **마무리**: 저장소를 `%USERPROFILE%\holoclaude`에 받고, 자격증명을 입력받은 뒤, 탐색을 실행하고 실시간 화면을 Chrome으로 연다.
+
+다시 실행해도 안전하다. 설치 후 **Git Bash**에서:
+
+```bash
+cd ~/holoclaude
+./demo/run.sh 02-dns-ntp --auto
+claude "Chrome으로 Avi UI(https://alb-a.site-a.vcf.lab)를 열고 Administration > System Settings 의 DNS/NTP 값을 확인해줘"
+```
+
+## 0. 새 Ubuntu VM 네트워크 (Holodeck 포트그룹에 vNIC 1개)
 
 바깥 vCenter에서 VM의 vNIC를 Holodeck 포트그룹(예: `VDS-ESX10-HoloPG`)에 VLAN 없이 연결한다. 그러면 Holodeck untagged 대역 10.1.10.128/25에 들어간다(게이트웨이·DNS는 holorouter 10.1.10.129).
 아직 인터넷이 안 되므로 VM 콘솔에서 아래 한 줄을 직접 입력한다(NetworkManager 기준).
@@ -79,6 +109,7 @@ python3 tools/holo.py get nsx-wld01 /policy/api/v1/infra/tier-1s
 | 경로 | 역할 |
 |---|---|
 | `net/holo-net.sh` | Holodeck 포트그룹 VM의 netplan 설정·점검 (1-NIC/2-NIC) |
+| `win/setup.ps1` | Windows jump VM 원라인 설치(네트워크·패키지·Chrome·Claude Code·MCP) |
 | `install.sh` / `bootstrap.sh` | 원라인 설치 / 설치·자격증명·탐색·실시간 화면 |
 | `CLAUDE.md` | Claude Code 규칙·Holodeck 지식·Avi Day-0 절차 |
 | `holodeck/inventory.json` | 접속 대상 16개 + DNS 존 207개, DNS/NTP, Avi IP 계획 (비밀번호 없음) |

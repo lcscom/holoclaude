@@ -44,7 +44,7 @@ _CTX.verify_mode = ssl.CERT_NONE
 def _load_creds_file():
     vals = {}
     if CREDS_FILE.exists():
-        for line in CREDS_FILE.read_text().splitlines():
+        for line in CREDS_FILE.read_text(encoding="utf-8-sig").splitlines():
             line = line.strip()
             if line and not line.startswith("#") and "=" in line:
                 k, v = line.split("=", 1)
@@ -137,10 +137,13 @@ class Client:
     def backup(self, path, label=None):
         """현재 객체를 ./backup/<endpoint>_<label>_<UTC>.json 으로 저장하고 경로 반환."""
         BACKUP.mkdir(exist_ok=True)
-        ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S.%f")[:-3] + "Z"   # 밀리초까지
         label = label or path.strip("/").replace("/", "_")
         p = BACKUP / f"{self.key}_{label}_{ts}.json"
-        p.write_text(json.dumps(self.get(path), indent=2, ensure_ascii=False))
+        n = 1
+        while p.exists():                                   # 같은 시각 백업이 있어도 덮어쓰지 않음
+            p = BACKUP / f"{self.key}_{label}_{ts}_{n}.json"; n += 1
+        p.write_text(json.dumps(self.get(path), indent=2, ensure_ascii=False), encoding="utf-8")
         return p
 
     def login(self):

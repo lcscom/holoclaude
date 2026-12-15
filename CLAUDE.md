@@ -5,7 +5,12 @@
 현재 1차 목표: **Avi Load Balancer(alb-a.site-a.vcf.lab) Day-0 설정**.
 
 ## 실행 환경
-- jumpserver: Ubuntu 24.04 데스크톱(예: 10.1.10.140). 설치 결과는 `state/environment.md`(sudo 가능 여부, 브라우저, node/uv/claude 버전)를 먼저 읽고 판단한다.
+- jumpserver는 두 가지 중 하나다. 어느 쪽이든 설치 결과는 `state/environment.md`를 먼저 읽고 판단한다.
+  - **Windows** (win/setup.ps1로 설치): Holodeck NIC 10.1.10.240/25 + 관리망 NIC 192.168.111.x(인터넷).
+    Claude Code 셸은 Git Bash(`python3`, `./live.sh`, `./demo/run.sh` 그대로 사용). 패키지 설치는 관리자 권한이 필요하면 `winget install --id <ID> -e --silent`를 쓰고, 안 되면 사용자에게 관리자 PowerShell 실행을 요청한다.
+    Holodeck 경로(10.1.0.0/20 → 10.1.10.129)와 `*.vcf.lab` DNS(NRPT)는 setup.ps1이 설정한다.
+  - **Ubuntu 24.04** (install.sh로 설치): 예 10.1.10.140.
+- Ubuntu jumpserver 설치 결과는 `state/environment.md`(sudo 가능 여부, 브라우저, node/uv/claude 버전)를 먼저 읽고 판단한다.
 - **도구 설치는 자유롭게 한다**(이 jumpserver는 작업용 랩 VM). 필요하면 바로 설치하고 `state/report.md`에 무엇을 왜 설치했는지 한 줄 남긴다.
   - sudo 가능(NOPASSWD): `sudo apt-get install -y <패키지>`, `.deb` 설치, `snap install`
   - Python 라이브러리: `uv run --with <패키지> ...` 또는 `python3 -m venv .venv && .venv/bin/pip install ...` (시스템 pip `--break-system-packages` 금지)
@@ -76,6 +81,8 @@ nsx = client("nsx-wld01"); vc = client("vc-wld01"); sddc = client("sddcmanager")
 ```
 데스크톱 브라우저(필요할 때만) — 두 가지 방법:
 1. **Playwright MCP (`mcp__playwright__*` 도구)**: Claude Code가 데스크톱 Chrome 창을 직접 열고 클릭·입력·스냅샷한다. 대화형 UI 작업에 우선 사용.
+   - 사용 예: `browser_navigate` → `https://alb-a.site-a.vcf.lab` → `browser_snapshot`으로 화면 구조 확인 → `browser_click`/`browser_type` → 변경 직전 `browser_take_screenshot`.
+   - 인증서 경고는 `--ignore-https-errors`로 무시된다. 도구가 안 보이면 `claude mcp list`로 등록 여부를 확인하고 사용자에게 알린다.
    로그인 화면이 나오면 비밀번호를 추측·입력하지 말고 "Chrome 창에서 한 번 로그인해 달라"고 사용자에게 부탁한다(프로필이 유지돼 다음부터는 로그인 상태).
 2. **`desktop/run.sh`**: 단계 JSON으로 반복 가능한 UI 작업 실행·스크린샷. 로그인처럼 비밀번호가 필요한 단계에 사용.
 ```bash

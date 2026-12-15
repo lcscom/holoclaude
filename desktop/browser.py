@@ -38,9 +38,12 @@ SHOTS = ROOT / "state" / "shots"
 
 def _launch(p):
     PROFILE.mkdir(parents=True, exist_ok=True)
-    headless = os.environ.get("HOLO_HEADLESS") == "1" or not os.environ.get("DISPLAY")
+    headless = os.environ.get("HOLO_HEADLESS") == "1" or (os.name != "nt" and not os.environ.get("DISPLAY"))
     # 설치된 Google Chrome이 있으면 그대로 사용(브라우저 다운로드 불필요), 없으면 Playwright Chromium
-    channel = "chrome" if shutil.which("google-chrome") else None
+    win_chrome = [Path(os.environ.get(v, "")) / "Google/Chrome/Application/chrome.exe"
+                  for v in ("ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA")]
+    has_chrome = shutil.which("google-chrome") or (os.name == "nt" and any(p.exists() for p in win_chrome))
+    channel = "chrome" if has_chrome else None
     return p.chromium.launch_persistent_context(
         str(PROFILE), channel=channel, headless=headless, ignore_https_errors=True,
         viewport={"width": 1600, "height": 1000}, locale="ko-KR",

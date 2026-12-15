@@ -92,10 +92,10 @@ fi
 step "[7/9] Claude Code 브라우저 제어 (Playwright MCP)"
 if have npx && have claude; then
   claude mcp remove playwright --scope user >/dev/null 2>&1 || true
-  claude mcp add playwright --scope user -- npx -y @playwright/mcp@latest \
+  claude mcp add --scope user --transport stdio playwright -- npx -y @playwright/mcp@latest \
     "${MCP_BROWSER[@]}" --ignore-https-errors --user-data-dir "$HOME/.cache/holoclaude/mcp-browser" \
     && echo "등록됨: playwright  (확인: claude mcp list)" \
-    || echo "!! MCP 등록 실패 — 수동: claude mcp add playwright --scope user -- npx -y @playwright/mcp@latest ${MCP_BROWSER[*]} --ignore-https-errors"
+    || echo "!! MCP 등록 실패 — 수동: claude mcp add --scope user --transport stdio playwright -- npx -y @playwright/mcp@latest ${MCP_BROWSER[*]} --ignore-https-errors"
 else
   echo "(건너뜀) Node.js(npx) 없음 — 관리자 권한으로 다시 실행하면 등록됩니다. desktop/run.sh 는 그대로 사용 가능."
 fi
