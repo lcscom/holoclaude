@@ -50,19 +50,26 @@ else {
   if ($mgmt) { Write-Host "  관리망 NIC : $($mgmt.InterfaceAlias) $($mgmt.IPAddress)/$($mgmt.PrefixLength)" }
 
   if ($holo.PrefixLength -ne $HoloPrefixLen) {
-    Set-NetIPAddress -InterfaceIndex $holo.InterfaceIndex -IPAddress $holo.IPAddress -PrefixLength $HoloPrefixLen -ErrorAction Stop
-    Ok "Holodeck NIC 마스크 /$($holo.PrefixLength) → /$HoloPrefixLen"
+    try {
+      Set-NetIPAddress -InterfaceIndex $holo.InterfaceIndex -IPAddress $holo.IPAddress -PrefixLength $HoloPrefixLen -ErrorAction Stop
+      Ok "Holodeck NIC 마스크 /$($holo.PrefixLength) → /$HoloPrefixLen"
+    } catch { Warn "마스크 변경 실패($($_.Exception.Message)) — NIC 속성에서 255.255.255.128 로 직접 바꾸세요." }
   }
   # Holodeck NIC의 기본 게이트웨이 제거 (인터넷은 관리망으로)
   if ($mgmt -and (Get-NetRoute -InterfaceIndex $mgmt.InterfaceIndex -DestinationPrefix '0.0.0.0/0' -ErrorAction SilentlyContinue)) {
-    Get-NetRoute -InterfaceIndex $holo.InterfaceIndex -DestinationPrefix '0.0.0.0/0' -ErrorAction SilentlyContinue |
-      Remove-NetRoute -Confirm:$false -ErrorAction SilentlyContinue
+    foreach ($store in 'ActiveStore','PersistentStore') {   # 영구 저장소까지 지워야 재부팅 후 다시 생기지 않음
+      Get-NetRoute -InterfaceIndex $holo.InterfaceIndex -DestinationPrefix '0.0.0.0/0' -PolicyStore $store -ErrorAction SilentlyContinue |
+        Remove-NetRoute -Confirm:$false -ErrorAction SilentlyContinue
+    }
     Ok 'Holodeck NIC 기본 게이트웨이 제거 (기본 경로는 관리망 NIC)'
   } elseif ($mgmt) { Warn "관리망 NIC($($mgmt.InterfaceAlias))에 기본 게이트웨이가 없습니다. 인터넷이 안 될 수 있습니다." }
   foreach ($r in $HoloRoutes) {
-    if (-not (Get-NetRoute -DestinationPrefix $r -InterfaceIndex $holo.InterfaceIndex -ErrorAction SilentlyContinue)) {
-      New-NetRoute -DestinationPrefix $r -InterfaceIndex $holo.InterfaceIndex -NextHop $HoloGw -RouteMetric 10 | Out-Null
+    foreach ($store in 'ActiveStore','PersistentStore') {    # 지금 적용 + 재부팅 후에도 유지
+      if (-not (Get-NetRoute -DestinationPrefix $r -InterfaceIndex $holo.InterfaceIndex -PolicyStore $store -ErrorAction SilentlyContinue)) {
+        New-NetRoute -DestinationPrefix $r -InterfaceIndex $holo.InterfaceIndex -NextHop $HoloGw -RouteMetric 10 -PolicyStore $store -ErrorAction SilentlyContinue | Out-Null
+      }
     }
+    if (-not (Get-NetRoute -DestinationPrefix $r -InterfaceIndex $holo.InterfaceIndex -ErrorAction SilentlyContinue)) { Warn "경로 $r 추가 실패" }
     Ok "경로 $r → $HoloGw ($($holo.InterfaceAlias), 영구)"
   }
   # *.vcf.lab 은 holorouter DNS로, 나머지는 관리망 DNS로
@@ -126,9 +133,9 @@ if ($PyExe) { Ok "python: $PyExe" } else { Warn 'python 실행 파일을 찾지 
 # ------------------------------------------------------------------ 3. uv, Claude Code
 Step '[3/8] uv, Claude Code'
 # 설치 스크립트는 별도 프로세스에서 (스크립트 안의 exit 가 이 창을 닫지 않도록)
-if (-not (Have 'uv')) { powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://astral.sh/uv/install.ps1 | iex"; Refresh-Path }
+if (-not (Have 'uv')) { powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager]::SecurityProtocol='Tls12'; irm https://astral.sh/uv/install.ps1 | iex"; Refresh-Path }
 if (Have 'uv') { Ok "uv $((uv --version) -replace 'uv ','')" }
-if (-not (Have 'claude')) { powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://claude.ai/install.ps1 | iex"; Refresh-Path }
+if (-not (Have 'claude')) { powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager]::SecurityProtocol='Tls12'; irm https://claude.ai/install.ps1 | iex"; Refresh-Path }
 $userPath = [Environment]::GetEnvironmentVariable('Path','User')
 foreach ($p in @("$env:USERPROFILE\.local\bin")) {
   if ($userPath -notlike "*$p*") { $userPath = "$userPath;$p"; [Environment]::SetEnvironmentVariable('Path', $userPath, 'User') }
@@ -146,7 +153,7 @@ if ($PyExe) {
 if (Test-Path 'C:\Program Files\Git\bin\bash.exe') {
   [Environment]::SetEnvironmentVariable('CLAUDE_CODE_GIT_BASH_PATH', 'C:\Program Files\Git\bin\bash.exe', 'User')
 }
-Ok "python3 → $py3, PYTHONUTF8=1, CLAUDE_CODE_GIT_BASH_PATH"
+if ($PyExe) { Ok "python3 → $py3, PYTHONUTF8=1, CLAUDE_CODE_GIT_BASH_PATH" } else { Warn "python3 설정 건너뜀(python 없음)" }
 
 # ------------------------------------------------------------------ 4. 저장소
 Step "[4/8] 저장소 → $Dest"
@@ -155,6 +162,9 @@ if (-not (Have 'git')) { Write-Host 'git 이 없습니다. Git for Windows 설�
 if (Test-Path "$Dest\.git") { git -C $Dest pull --ff-only 2>&1 | Out-Host } else { git clone $Repo $Dest 2>&1 | Out-Host }
 if (-not (Test-Path "$Dest\tools\holo.py")) { Write-Host "저장소 받기 실패: $Dest" -ForegroundColor Red; return }
 New-Item -ItemType Directory -Force "$Dest\state","$Dest\backup" | Out-Null
+# 관리자 창에서 만든 폴더는 소유자가 Administrators → 일반 Git Bash의 git이 거부하지 않도록
+$safe = ($Dest -replace '\\','/')
+if (-not ((git config --global --get-all safe.directory) -contains $safe)) { git config --global --add safe.directory $safe }
 Ok 'holoclaude 준비'
 
 # ------------------------------------------------------------------ 5. 자격증명
@@ -208,7 +218,7 @@ if ($PyExe) {
       -RedirectStandardOutput "$Dest\state\live.log" -RedirectStandardError "$Dest\state\live.err"
     Start-Sleep 2
   }
-  if ($Chrome) { Start-Process $Chrome 'http://127.0.0.1:8088' } else { Start-Process 'http://127.0.0.1:8088' }
+  Start-Process explorer.exe 'http://127.0.0.1:8088'   # 관리자 권한이 아닌 기본 브라우저로 열기
 }
 Pop-Location
 
